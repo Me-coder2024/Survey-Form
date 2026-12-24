@@ -104,7 +104,6 @@ export default function Survey() {
     return (
       <input
         type="tel"
-        required
         aria-label="WhatsApp Number"
         autoComplete="tel"
         placeholder="+91 98765 43210"

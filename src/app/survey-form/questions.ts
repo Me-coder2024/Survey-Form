@@ -169,7 +169,6 @@ const requiredKeys = new Set([
   'department',
   'year',
   'city',
-  'phone',
   'games',
 ]);
 export const required = (key: string) => requiredKeys.has(key);
@@ -234,6 +233,7 @@ export function validate(a: Answers, step?: number) {
           ? 'Enter your full name.'
           : 'Please answer this question.';
     else if (i === 6) {
+      if (!v.trim()) return;
       const number = mobile(v.trim());
       if (!number)
         errors[key] =

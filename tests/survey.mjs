@@ -43,7 +43,6 @@ const minimal = {
   name: a.name,
   status: a.status,
   city: a.city,
-  phone: a.phone,
   games: a.games,
 };
 assert.deepEqual(validate(minimal).errors, {});
@@ -67,11 +66,14 @@ assert.equal(
   questionsFor({ ...minimal, interest: 'Not interested' }).at(-1).key,
   'notes',
 );
-assert.equal(validate(minimal).clean.phone, '+919876543210');
+for (const phone of [undefined, '', '   ']) {
+  const input = { ...minimal, phone };
+  assert.deepEqual(validate(input, 0).errors, {});
+  assert.deepEqual(validate(input).errors, {});
+  assert.ok(!('phone' in validate(input).clean));
+}
 assert.ok(validate({ ...minimal, phone: '123' }).errors.phone);
 assert.ok(!validate({ ...a, interest: options(10)[0] }).errors.travel);
-a.consent = options(16)[0];
-assert.ok(validate({ ...a, phone: '' }).errors.phone);
 assert.equal(validate(a).clean.phone, '+919876543210');
 const db = new PGlite();
 await db.exec(
