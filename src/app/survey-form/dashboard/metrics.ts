@@ -1,4 +1,11 @@
-import { fields, options, opted, other, type Answers } from '../questions';
+import {
+  fields,
+  questionsFor,
+  options,
+  opted,
+  other,
+  type Answers,
+} from '../questions';
 import type { Entry } from './data';
 export const pu = (a: Answers) => a.status === options(1)[0];
 export function cells(row: Entry) {
@@ -15,6 +22,24 @@ export function cells(row: Entry) {
       : String(a[k] || ''),
   );
 }
+export function detailRows(row: Entry) {
+  const values = cells(row);
+  if (
+    'consent' in row.answers ||
+    'history' in row.answers ||
+    'lan' in row.answers
+  ) {
+    return fields.map(([, title], i) => ({
+      label:
+        i + 1 + '. ' + (i === 7 ? 'Which games do you currently play?' : title),
+      value: values[i],
+    }));
+  }
+  return questionsFor(row.answers).map(({ title, i }, index) => ({
+    label: index + 1 + '. ' + title,
+    value: values[i],
+  }));
+}
 export function metrics(entries: Entry[]) {
   const rows = entries.map((r) => r.answers);
   const n = rows.length,
@@ -30,9 +55,11 @@ export function metrics(entries: Entry[]) {
     ],
   ];
   const hasCS = (a: Answers) =>
-    /\b(?:cs\s*2|counter[ -]?strike\s*2)\b/i.test(String(a.lanOther || ''));
+    /\b(?:cs\s*2|counter[ -]?strike\s*2)\b/i.test(
+      [a.gamesOther, a.lanOther].filter(Boolean).join(' '),
+    );
   const games = [
-    ...options(11).slice(0, -2),
+    ...options(7).slice(0, -2),
     'Counter-Strike 2',
     'Other Games',
   ].map((g) => {
@@ -40,8 +67,8 @@ export function metrics(entries: Entry[]) {
       g === 'Counter-Strike 2'
         ? hasCS(a)
         : g === 'Other Games'
-          ? a.lanOther && !hasCS(a)
-          : a.lan?.includes(g),
+          ? (a.gamesOther || a.lanOther) && !hasCS(a)
+          : a.games?.includes(g) || a.lan?.includes(g),
     );
     const local = group.filter(pu).length;
     return [g, local, group.length - local, group.length] as const;
@@ -72,18 +99,23 @@ export function metrics(entries: Entry[]) {
       [
         'Potential spectators',
         count(
-          (a) => a.roles.includes(options(15)[1]) || a.player === options(8)[4],
+          (a) =>
+            a.roles?.includes(options(15)[1]) || a.player === options(8)[4],
         ),
       ],
-      ['Coordinators', count((a) => a.roles.includes(options(15)[4]))],
-      ['Volunteers', count((a) => a.roles.includes(options(15)[5]))],
-      ['Commentators', count((a) => a.roles.includes(options(15)[3]))],
+      ['Coordinators', count((a) => a.roles?.includes(options(15)[4]))],
+      ['Volunteers', count((a) => a.roles?.includes(options(15)[5]))],
+      ['Commentators', count((a) => a.roles?.includes(options(15)[3]))],
       ['Willing to travel', count((a) => String(a.travel).startsWith('Yes'))],
-      ['WhatsApp opt-ins', count(opted)],
+      ...(rows.some((a) => 'consent' in a)
+        ? [['Legacy WhatsApp opt-ins', count(opted)] as [string, number]]
+        : []),
     ],
-    'Games played': choices(7),
+    'Game selections': choices(7),
     'Gamer profiles': choices(8),
-    'Participation history': choices(9),
+    ...(rows.some((a) => 'history' in a)
+      ? { 'Past tournament history': choices(9) }
+      : {}),
     'Team status': choices(12),
     'Travel preferences': choices(13),
     Motivations: choices(14),

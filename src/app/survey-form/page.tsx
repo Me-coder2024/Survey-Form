@@ -15,14 +15,13 @@ import {
   UserRound,
 } from 'lucide-react';
 import {
-  fields,
+  questionsFor,
   sections,
   section,
-  visible,
+  required,
   multi,
   exclusive,
   other,
-  opted,
   validate,
   type Answers,
 } from './questions';
@@ -105,6 +104,7 @@ export default function Survey() {
     return (
       <input
         type="tel"
+        required
         aria-label="WhatsApp Number"
         autoComplete="tel"
         placeholder="+91 98765 43210"
@@ -252,11 +252,11 @@ export default function Survey() {
               ))}
             </div>
           </header>
-          {fields.map(([k, title, choices], i) => {
-            if (section(i) !== step || !visible(i, a)) return null;
+          {questionsFor(a).map(({ key: k, title, choices, i }, index) => {
+            if (section(i) !== step) return null;
             const selected = a[k] || [],
               many = multi(i),
-              error = errors[k] || (i === 16 && errors.phone);
+              error = errors[k];
             return (
               <fieldset
                 disabled={busy}
@@ -265,13 +265,17 @@ export default function Survey() {
                 className={error ? 'invalid' : ''}
               >
                 <legend>
-                  <span>{String(i + 1).padStart(2, '0')}</span> {title}{' '}
-                  {[6, 14, 17].includes(i) && <small>Optional</small>}
+                  <span>{String(index + 1).padStart(2, '0')}</span> {title}{' '}
+                  {required(k) ? (
+                    <small>Required</small>
+                  ) : (
+                    <small>Optional</small>
+                  )}
                 </legend>
                 {i === 6 && (
                   <p>
-                    We’ll only use your number for updates if you give consent.
-                    Include the country code outside India.
+                    Your number is private. Providing it does not sign you up
+                    for updates. Include the country code outside India.
                   </p>
                 )}
                 {i === 10 && (
@@ -281,9 +285,13 @@ export default function Survey() {
                     against one another.
                   </p>
                 )}
+                {i === 7 && (
+                  <p>LAN tournaments are in-person gaming competitions.</p>
+                )}
                 {many && <small>Select all that apply</small>}
                 {i === 4 ? (
                   <select
+                    required
                     aria-label={title}
                     value={a[k] || ''}
                     onChange={(e) => change(k, e.target.value)}
@@ -300,6 +308,7 @@ export default function Survey() {
                         <input
                           type={many ? 'checkbox' : 'radio'}
                           name={k}
+                          required={!many && required(k)}
                           checked={many ? selected.includes(x) : selected === x}
                           onChange={(e) => {
                             const list = Array.isArray(selected)
@@ -339,7 +348,7 @@ export default function Survey() {
                 ) : (
                   <input
                     aria-label={title}
-                    required
+                    required={required(k)}
                     autoComplete={k === 'name' ? 'name' : undefined}
                     aria-invalid={!!error}
                     maxLength={120}
@@ -356,11 +365,14 @@ export default function Survey() {
                     onChange={(e) => change(k + 'Other', e.target.value)}
                   />
                 )}
-                {i === 16 && opted(a) && (
-                  <>
-                    <p>WhatsApp number for updates</p>
-                    {phone()}
-                  </>
+                {choices && !many && !required(k) && a[k] && (
+                  <button
+                    type="button"
+                    className="clear"
+                    onClick={() => change(k, '')}
+                  >
+                    Clear selection
+                  </button>
                 )}
                 {error && <div role="alert">{error}</div>}
               </fieldset>

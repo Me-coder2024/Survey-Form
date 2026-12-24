@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { cells, pu } from './metrics';
 import type { Entry } from './data';
-import { fields } from '../questions';
+import { detailRows } from './metrics';
 export default function Responses({ rows }: { rows: Entry[] }) {
   const [search, setSearch] = useState(''),
     [source, setSource] = useState('All'),
@@ -56,11 +56,9 @@ export default function Responses({ rows }: { rows: Entry[] }) {
             </small>
           </summary>
           <dl>
-            {cells(r).map((value, i) => (
+            {detailRows(r).map(({ label, value }, i) => (
               <div key={i}>
-                <dt>
-                  {i + 1}. {fields[i][1]}
-                </dt>
+                <dt>{label}</dt>
                 <dd>{value || '—'}</dd>
               </div>
             ))}

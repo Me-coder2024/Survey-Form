@@ -5,7 +5,7 @@ Standalone Next.js form with Firebase Google sign-in and Supabase Postgres stora
 1. Use Node 22.13+ and run npm ci. Copy .env.example to .env.local.
 2. Register a web app in Firebase, enable Google under Authentication and authorize localhost and your deployment domain. Fill the NEXT_PUBLIC_FIREBASE_* fields from the web config. Use the same project's service account values for FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY. Quote the key with escaped newlines. Keep server credentials private.
 3. In the Supabase SQL editor, apply the SQL files in supabase/migrations in timestamp order once per new project. Set SUPABASE_URL and SUPABASE_SECRET_KEY with the project URL and server secret. Only trusted administrators should access the database.
-4. Run npm run dev and open http://localhost:3000. The root redirects to /survey-form. Any verified Google account can participate. Firebase manages account identity. Full name is required and stored separately from the answers. Survey rows store neither emails nor Firebase IDs. Repeat submissions are possible. WhatsApp numbers are retained only with consent.
+4. Run npm run dev and open http://localhost:3000. The root redirects to /survey-form. Any verified Google account can participate. Firebase manages account identity. Full name is required and stored separately from the answers. Survey rows store neither emails nor Firebase IDs. Repeat submissions are possible. WhatsApp numbers are required and stored privately. Providing a number does not authorize updates.
 5. Open /admin to sign in. For a new database, seed one owner privately in the Supabase SQL editor using the following statement with your verified Google email in lowercase. The existing project already has an owner.
 
 ```sql
@@ -20,7 +20,7 @@ For automatic Google Sheets sync, enable the Google Sheets API in the service ac
 Use the dashboard to retry pending writes. Supabase remains the source of truth.
 ## Counting rules
 
-Counts are responses, not unique accounts. Every non-PU response counts as external. High interest combines extremely and very interested. Q11 uninterested respondents skip Q12–15, including travel. Any affirmative travel option counts. Q12 drives LAN game counts. Other entries matching CS2 or Counter-Strike 2 count under that game, all remaining write-ins under Other Games. Potential spectators include Q9 enthusiasts/spectators or Q16 spectators, counted once per response.
+Counts are responses, not unique accounts. Every non-PU response counts as external. High interest combines extremely and very interested. Participants who choose Not interested skip team, travel and motivation questions. The game table counts each participant once per game across current play and LAN preferences. Older submissions retain their original answers. Only historical records contain a separate update preference. Question numbers follow visible fields.
 
 Run node --experimental-strip-types tests/survey.mjs on recent Node 22 for validation and local database permission checks.
 Hero photograph from [Unsplash](https://images.unsplash.com/photo-1542751371-adc38448a05e).

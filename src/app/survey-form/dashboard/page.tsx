@@ -116,7 +116,7 @@ export default async function Dashboard({
           {privateView ? (
             <>
               <p>
-                Private · Exports include all responses and consented contact
+                Private · Exports include all responses and private contact
                 details, regardless of filters.
               </p>
               <Responses rows={rows.reverse()} />
@@ -167,7 +167,7 @@ export default async function Dashboard({
                   </div>
                 </article>
                 <article>
-                  <h2>LAN game interest</h2>
+                  <h2>Game interest</h2>
                   <div style={{ overflowX: 'auto' }}>
                     <table>
                       <thead>

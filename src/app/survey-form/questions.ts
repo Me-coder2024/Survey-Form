@@ -17,6 +17,7 @@ const games = [
   other,
   'None',
 ];
+// Preserve original indexes for historic responses and the existing Sheets column order.
 export const fields = [
   ['name', 'Full Name'],
   [
@@ -50,7 +51,7 @@ export const fields = [
   ['phone', 'WhatsApp Number'],
   [
     'games',
-    'Which games do you currently play?',
+    'Which games do you play or want to play in a LAN tournament?',
     [...games.slice(0, 4), 'Fortnite', 'Clash Royale', ...games.slice(4)],
   ],
   [
@@ -162,14 +163,29 @@ export const options = (i: number) => fields[i][2]!;
 export const multi = (i: number) => [7, 11, 14, 15].includes(i);
 export const section = (i: number) => (i < 7 ? 0 : i < 9 ? 1 : i < 15 ? 2 : 3);
 export const opted = (a: Answers) => a.consent === options(16)[0];
+const requiredKeys = new Set([
+  'name',
+  'status',
+  'department',
+  'year',
+  'city',
+  'phone',
+  'games',
+]);
+export const required = (key: string) => requiredKeys.has(key);
 export function visible(i: number, a: Answers) {
+  if ([9, 11, 16].includes(i)) return false;
   const student = options(1).indexOf(String(a.status));
   if (i === 2) return student === 1 || student === 2;
   if (i === 3) return student === 0 || student === 1;
   if (i === 4) return student >= 0 && student <= 2;
-  if (i >= 11 && i <= 14)
-    return !!a.interest && a.interest !== 'Not interested';
+  if (i >= 12 && i <= 14) return a.interest !== 'Not interested';
   return true;
+}
+export function questionsFor(a: Answers) {
+  return fields.flatMap(([key, title, choices], i) =>
+    visible(i, a) ? [{ key, title, choices, i }] : [],
+  );
 }
 export function mobile(value: string) {
   const p = parsePhoneNumberFromString(value, {
@@ -186,13 +202,7 @@ export function validate(a: Answers, step?: number) {
   const clean: Answers = {},
     errors: Record<string, string> = {};
   fields.forEach(([key, , choices], i) => {
-    if (
-      !visible(i, a) ||
-      (step !== undefined &&
-        section(i) !== step &&
-        !(step === 3 && i === 6 && opted(a)))
-    )
-      return;
+    if (!visible(i, a) || (step !== undefined && section(i) !== step)) return;
     const v = a[key] ?? (multi(i) ? [] : '');
     if (multi(i)) {
       if (
@@ -201,7 +211,7 @@ export function validate(a: Answers, step?: number) {
         v.some((x) => !choices!.includes(x)) ||
         new Set(v).size !== v.length ||
         (v.length > 1 && v.some((x) => exclusive.includes(x))) ||
-        (!v.length && i !== 14)
+        (!v.length && required(key))
       ) {
         errors[key] = 'Select at least one valid option.';
         return;
@@ -216,19 +226,19 @@ export function validate(a: Answers, step?: number) {
     } else if (
       typeof v !== 'string' ||
       v.length > (i === 17 ? 2000 : 120) ||
-      (choices && !choices.includes(v)) ||
-      (!v.trim() && ![6, 17].includes(i))
+      (choices && v && !choices.includes(v)) ||
+      (!v.trim() && required(key))
     )
       errors[key] =
         key === 'name'
           ? 'Enter your full name.'
           : 'Please answer this question.';
-    else if (i === 6 && (v.trim() || opted(a))) {
+    else if (i === 6) {
       const number = mobile(v.trim());
       if (!number)
         errors[key] =
           'Enter a valid mobile number. Include the country code outside India.';
-      else if (opted(a)) clean.phone = number;
+      else clean.phone = number;
     } else clean[key] = v.trim();
   });
   if (a.status === options(1)[0]) clean.institution = 'Parul University';

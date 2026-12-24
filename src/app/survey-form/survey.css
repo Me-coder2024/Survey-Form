@@ -517,3 +517,11 @@
     font-size: 3.75cqw;
   }
 }
+
+.gs button.clear {
+  background: transparent;
+  color: #663458;
+  text-decoration: underline;
+  padding: 10px 0;
+  font-size: 14px;
+}

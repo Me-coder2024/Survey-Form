@@ -8,7 +8,7 @@ export default function Access({ emails }: { emails: string[] }) {
       <h2>Admin access</h2>
       <p>
         Assigned admins can view and download all responses, including names and
-        consented WhatsApp numbers. Only the owner can change access.
+        WhatsApp numbers. Only the owner can change access.
       </p>
       <form action={action} className="assign">
         <input

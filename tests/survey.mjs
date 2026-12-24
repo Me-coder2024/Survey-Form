@@ -1,7 +1,12 @@
 import { PGlite } from '@electric-sql/pglite';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import { validate, options, other } from '../src/app/survey-form/questions.ts';
+import {
+  validate,
+  options,
+  other,
+  questionsFor,
+} from '../src/app/survey-form/questions.ts';
 const a = {
   name: 'Test Participant',
   status: options(1)[3],
@@ -25,16 +30,46 @@ assert.equal(
   validate({ ...a, name: '  Test Participant  ' }).clean.name,
   a.name,
 );
-for (const k of ['phone', 'lan', 'department'])
+for (const k of ['consent', 'history', 'lan', 'department'])
   assert.ok(!validate(a).clean[k]);
 assert.ok(validate({ ...a, games: ['None', 'BGMI'] }).errors.games);
 assert.ok(validate({ ...a, games: [other] }).errors.games);
-assert.ok(validate({ ...a, status: options(1)[1] }).errors.institution);
+assert.ok(!validate({ ...a, status: options(1)[1] }).errors.institution);
 assert.equal(
   validate({ ...a, status: options(1)[0] }).clean.institution,
   'Parul University',
 );
-assert.ok(validate({ ...a, interest: options(10)[0] }).errors.travel);
+const minimal = {
+  name: a.name,
+  status: a.status,
+  city: a.city,
+  phone: a.phone,
+  games: a.games,
+};
+assert.deepEqual(validate(minimal).errors, {});
+const student = {
+  ...minimal,
+  status: options(1)[0],
+  department: 'Engineering',
+  year: 'First Year',
+};
+assert.deepEqual(validate(student).errors, {});
+for (const key of Object.keys(student))
+  assert.ok(validate({ ...student, [key]: undefined }).errors[key]);
+assert.deepEqual(
+  questionsFor(student)
+    .slice(0, 4)
+    .map((q) => q.key),
+  ['name', 'status', 'department', 'year'],
+);
+assert.equal(questionsFor({ ...student, status: options(1)[1] }).length, 15);
+assert.equal(
+  questionsFor({ ...minimal, interest: 'Not interested' }).at(-1).key,
+  'notes',
+);
+assert.equal(validate(minimal).clean.phone, '+919876543210');
+assert.ok(validate({ ...minimal, phone: '123' }).errors.phone);
+assert.ok(!validate({ ...a, interest: options(10)[0] }).errors.travel);
 a.consent = options(16)[0];
 assert.ok(validate({ ...a, phone: '' }).errors.phone);
 assert.equal(validate(a).clean.phone, '+919876543210');

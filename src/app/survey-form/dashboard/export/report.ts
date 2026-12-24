@@ -1,9 +1,9 @@
 import ExcelJS from 'exceljs';
 import pdfMake from 'pdfmake';
 import type { Content } from 'pdfmake/interfaces';
-import { fields } from '../../questions';
+
 import type { Entry } from '../data';
-import { metrics, cells } from '../metrics';
+import { metrics, cells, detailRows } from '../metrics';
 import path from 'node:path';
 
 const columns = [
@@ -16,14 +16,14 @@ const columns = [
   'WhatsApp',
   'Games',
   'Gamer profile',
-  'Tournament experience',
+  'Tournament experience (legacy)',
   'LAN interest',
-  'LAN games',
+  'LAN games (legacy)',
   'Team',
   'Travel',
   'Motivations',
   'Community roles',
-  'WhatsApp consent',
+  'WhatsApp consent (legacy)',
   'Suggestions',
 ];
 type Table = (string | number)[][];
@@ -36,7 +36,7 @@ function summary(rows: Entry[]) {
       ...values.map(([k, v]) => [k, v, n ? v / n : 0]),
     ];
   }
-  tables['LAN games'] = [
+  tables['Game interest'] = [
     ['Game', 'PU', 'External', 'Total'],
     ...games.map((row) => [...row]),
   ];
@@ -173,14 +173,14 @@ export async function pdf(rows: Entry[], personal: boolean) {
         bold: true,
         pageBreak: index ? 'before' : undefined,
       });
-      const values = cells(r);
+
       content.push({
         layout: 'lightHorizontalLines',
         table: {
           widths: [170, '*'],
-          body: fields.map(([, question], i) => [
-            { text: i + 1 + '. ' + question, bold: true },
-            { text: values[i] || '—' },
+          body: detailRows(r).map(({ label, value }) => [
+            { text: label, bold: true },
+            { text: value || '—' },
           ]),
         },
       });

@@ -15,7 +15,8 @@ registerHooks({
 });
 const { excel, pdf } =
   await import('../src/app/survey-form/dashboard/export/report.ts');
-const { metrics } = await import('../src/app/survey-form/dashboard/metrics.ts');
+const { metrics, detailRows } =
+  await import('../src/app/survey-form/dashboard/metrics.ts');
 const { options } = await import('../src/app/survey-form/questions.ts');
 const rows = [
   {
@@ -34,6 +35,14 @@ const rows = [
   },
 ];
 assert.equal(metrics(rows).games[0][1], 1);
+const revised = {
+  ...rows[0],
+  answers: { status: options(1)[0], games: ['BGMI'], roles: [] },
+};
+assert.equal(metrics([revised]).games[0][1], 1);
+assert.equal(detailRows(revised).length, 14);
+assert.equal(detailRows(revised)[2].label, '3. Department / Faculty');
+assert.equal(detailRows(rows[0]).length, 18);
 for (const personal of [false, true]) {
   const bytes = await excel(rows, personal);
   const book = new ExcelJS.Workbook();
