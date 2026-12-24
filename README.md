@@ -1,0 +1,20 @@
+# Gaming Culture & Esports Interest Survey 2027
+
+Standalone Next.js form with Firebase Google sign-in and Supabase Postgres storage.
+
+1. Use Node 22.13+ and run npm ci. Copy .env.example to .env.local.
+2. Register a web app in Firebase, enable Google under Authentication and authorize localhost and your deployment domain. Fill the NEXT_PUBLIC_FIREBASE_* fields from the web config. Use the same project's service account values for FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY. Quote the key with escaped newlines. Keep server credentials private.
+3. In the Supabase SQL editor, apply the SQL files in supabase/migrations in timestamp order once per new project. Set SUPABASE_URL and SUPABASE_SECRET_KEY with the project URL and server secret. Only trusted administrators should access the database.
+4. Run npm run dev and open http://localhost:3000. The root redirects to /survey-form. Any verified Google account can participate. Firebase manages account identity. Full name is required and stored separately from the answers. Survey rows store neither emails nor Firebase IDs. Repeat submissions are possible. WhatsApp numbers are retained only with consent.
+5. To enable /survey-form/dashboard, sign in once and copy your UID from Firebase Authentication → Users into SURVEY_ADMIN_UIDS. Separate multiple UIDs with commas. An empty list blocks everyone. Restart after changing environment variables and rebuild production when changing public Firebase values.
+
+## Optional spreadsheet
+
+For automatic Google Sheets sync, enable the Google Sheets API in the service account project. Create a dedicated private spreadsheet, name the blank tab Responses, give FIREBASE_CLIENT_EMAIL editor access and put the spreadsheet ID between /d/ and /edit in SURVEY_SHEET_ID. Keep at least 17 columns and enough rows for the largest response ID plus one. Keep the tab unsorted and never insert or remove rows. The sync writes ID + 1 as the row number to make retries safe. Use another tab for sorting. Names, phone numbers and suggestions are excluded. Other write-ins and demographics can still identify people, so keep the sheet private.
+Use the dashboard to retry pending writes. Supabase remains the source of truth.
+## Counting rules
+
+Counts are responses, not unique accounts. Every non-PU response counts as external. High interest combines extremely and very interested. Q11 uninterested respondents skip Q12–15, including travel. Any affirmative travel option counts. Q12 drives LAN game counts. Other entries matching CS2 or Counter-Strike 2 count under that game, all remaining write-ins under Other Games. Potential spectators include Q9 enthusiasts/spectators or Q16 spectators, counted once per response.
+
+Run node --experimental-strip-types tests/survey.mjs on recent Node 22 for validation and local database permission checks.
+Hero photograph from [Unsplash](https://images.unsplash.com/photo-1542751371-adc38448a05e).

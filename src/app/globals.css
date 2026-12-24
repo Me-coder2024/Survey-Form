@@ -1,0 +1,28 @@
+:root {
+  --display: 'Archivo Black', Arial, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f5f4f4;
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+:focus-visible {
+  outline: 3px solid #b02c84;
+  outline-offset: 3px;
+}

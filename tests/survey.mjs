@@ -1,0 +1,79 @@
+import { PGlite } from '@electric-sql/pglite';
+import { readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import { validate, options, other } from '../src/app/survey-form/questions.ts';
+const a = {
+  name: 'Test Participant',
+  status: options(1)[3],
+  city: 'Vadodara',
+  games: ['None'],
+  player: 'Non-gamer',
+  history: options(9)[4],
+  interest: 'Not interested',
+  roles: ['Not interested'],
+  consent: options(16)[1],
+  phone: '9876543210',
+  lan: ['BGMI'],
+  department: 'ignored',
+};
+assert.deepEqual(validate(a).errors, {});
+for (const name of [undefined, '', '   ', 'a'.repeat(121)]) {
+  assert.ok(validate({ ...a, name }, 0).errors.name);
+  assert.ok(validate({ ...a, name }).errors.name);
+}
+assert.equal(
+  validate({ ...a, name: '  Test Participant  ' }).clean.name,
+  a.name,
+);
+for (const k of ['phone', 'lan', 'department'])
+  assert.ok(!validate(a).clean[k]);
+assert.ok(validate({ ...a, games: ['None', 'BGMI'] }).errors.games);
+assert.ok(validate({ ...a, games: [other] }).errors.games);
+assert.ok(validate({ ...a, status: options(1)[1] }).errors.institution);
+assert.equal(
+  validate({ ...a, status: options(1)[0] }).clean.institution,
+  'Parul University',
+);
+assert.ok(validate({ ...a, interest: options(10)[0] }).errors.travel);
+a.consent = options(16)[0];
+assert.ok(validate({ ...a, phone: '' }).errors.phone);
+assert.equal(validate(a).clean.phone, '+919876543210');
+const db = new PGlite();
+await db.exec(
+  'create role anon; create role authenticated; create role service_role bypassrls;',
+);
+await db.exec(
+  await readFile(
+    'supabase/migrations/20261224051657_gaming_survey.sql',
+    'utf8',
+  ),
+);
+await db.exec(
+  await readFile(
+    'supabase/migrations/20261224061310_require_survey_name.sql',
+    'utf8',
+  ),
+);
+await db.exec('set role service_role');
+for (const name of [null, '', '  ']) {
+  await assert.rejects(
+    db.query("insert into gaming_survey(answers,full_name) values ('{}',$1)", [
+      name,
+    ]),
+    /constraint/,
+  );
+}
+await db.query(
+  'insert into gaming_survey(answers,full_name) values ($1,$2) returning id',
+  [validate(a).clean, a.name],
+);
+await db.exec('update gaming_survey set synced=true');
+for (const role of ['anon', 'authenticated']) {
+  await db.exec('set role ' + role);
+  await assert.rejects(
+    db.query('select * from gaming_survey'),
+    /permission denied/,
+  );
+}
+await db.close();
+console.log('Survey validation and database permissions passed');

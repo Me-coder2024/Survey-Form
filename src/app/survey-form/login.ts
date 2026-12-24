@@ -1,0 +1,61 @@
+import { initializeApp, getApps } from 'firebase/app';
+import {
+  initializeAuth,
+  inMemoryPersistence,
+  browserPopupRedirectResolver,
+  GoogleAuthProvider,
+  signInWithPopup,
+} from 'firebase/auth';
+export async function login() {
+  if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) throw Error();
+  const app =
+    getApps().find((a) => a.name === 'survey') ||
+    initializeApp(
+      {
+        apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+        authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+        projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+        appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+      },
+      'survey',
+    );
+  const auth = initializeAuth(app, {
+    persistence: inMemoryPersistence,
+    popupRedirectResolver: browserPopupRedirectResolver,
+  });
+  const { user } = await signInWithPopup(auth, new GoogleAuthProvider());
+  return user;
+}
+
+export function signInError(error: unknown) {
+  if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY)
+    return 'Google sign-in has not been configured yet.';
+  const code =
+    error && typeof error === 'object' && 'code' in error
+      ? String(error.code)
+      : '';
+  switch (code) {
+    case 'auth/unauthorized-domain':
+      return (
+        'Firebase has not authorized ' +
+        window.location.hostname +
+        ' for Google sign-in.'
+      );
+    case 'auth/popup-blocked':
+      return 'Your browser blocked Google sign-in. Allow pop-ups for this site and try again.';
+    case 'auth/popup-closed-by-user':
+      return 'The Google window closed before sign-in finished. Try again in Chrome or Safari.';
+    case 'auth/cancelled-popup-request':
+      return 'Another sign-in was started. Please try again.';
+    case 'auth/network-request-failed':
+      return 'Could not reach Google. Check your connection and try again.';
+    case 'auth/operation-not-allowed':
+      return 'Google sign-in is disabled for this Firebase project.';
+    default:
+      return (
+        'Google sign-in could not finish' +
+        (/^auth\/[a-z-]+$/.test(code) ? ' (' + code + ')' : '') +
+        '. Try opening this page in Chrome or Safari.'
+      );
+  }
+}
