@@ -1,3 +1,4 @@
+import { browserIssue } from './browser-check';
 import { initializeApp, getApps } from 'firebase/app';
 import {
   initializeAuth,
@@ -8,6 +9,8 @@ import {
 } from 'firebase/auth';
 export async function login() {
   if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) throw Error();
+  const issue = browserIssue(navigator.userAgent, () => window.sessionStorage);
+  if (issue) throw new BrowserError(issue);
   const app =
     getApps().find((a) => a.name === 'survey') ||
     initializeApp(
@@ -27,7 +30,9 @@ export async function login() {
   return user;
 }
 
+class BrowserError extends Error {}
 export function signInError(error: unknown) {
+  if (error instanceof BrowserError) return error.message;
   if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY)
     return 'Google sign-in has not been configured yet.';
   const code =
@@ -35,6 +40,10 @@ export function signInError(error: unknown) {
       ? String(error.code)
       : '';
   switch (code) {
+    case 'auth/web-storage-unsupported':
+    case 'auth/missing-initial-state':
+    case 'auth/invalid-auth-event':
+      return 'Google sign-in lost its session. Restart from the original link in one browser.';
     case 'auth/unauthorized-domain':
       return (
         'Firebase has not authorized ' +

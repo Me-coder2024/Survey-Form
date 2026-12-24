@@ -525,3 +525,35 @@
   padding: 10px 0;
   font-size: 14px;
 }
+.gs .loginHelp {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.gs .loginHelp [role='alert'] {
+  color: #ffb4ed;
+  padding: 6px 0;
+}
+.gs .loginHelp summary {
+  cursor: pointer;
+  color: white;
+  text-decoration: underline;
+}
+.gs .loginHelp p {
+  font-size: 14px;
+  margin: 10px 0;
+}
+.gs .loginHelp input[readonly] {
+  font-size: 16px;
+  min-width: 0;
+  padding: 10px;
+}
+.gs .loginHelp button {
+  margin: 10px 0 0;
+  padding: 12px;
+  background: #ffacf2;
+  font-size: 15px;
+  color: #201c1e;
+}

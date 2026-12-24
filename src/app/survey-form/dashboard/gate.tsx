@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { ArrowUpRight, ShieldCheck } from 'lucide-react';
+import LoginHelp from '../login-help';
 import { login, signInError } from '../login';
 import { signIn } from './session';
 export default function Gate() {
@@ -35,7 +36,7 @@ export default function Gate() {
         {busy ? 'Signing in…' : 'Sign in with Google'}{' '}
         <ArrowUpRight size={19} />
       </button>
-      {message && <p role="alert">{message}</p>}
+      <LoginHelp busy={busy} message={message} admin />
       <a href="/survey-form">Return to survey</a>
     </article>
   );

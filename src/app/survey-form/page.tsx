@@ -1,5 +1,6 @@
 'use client';
 import { signIn as startAdminSession } from './dashboard/session';
+import LoginHelp from './login-help';
 import { login, signInError } from './login';
 import { useState } from 'react';
 import type { User } from 'firebase/auth';
@@ -62,6 +63,8 @@ export default function Survey() {
       move(step < 0 ? 0 : step);
     } catch (error) {
       say(signInError(error));
+      if (step < 0)
+        document.querySelector('.intro')?.scrollIntoView({ block: 'center' });
     } finally {
       wait(false);
     }
@@ -161,7 +164,7 @@ export default function Survey() {
                 </span>
                 <ArrowUpRight />
               </button>
-              {message && <div role="alert">{message}</div>}
+              <LoginHelp busy={busy} message={message} />
             </div>
             <div
               className="photo"

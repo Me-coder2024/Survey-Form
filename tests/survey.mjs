@@ -156,3 +156,29 @@ for (const role of ['anon', 'authenticated']) {
 }
 await access.close();
 console.log('Admin isolation and owner protection passed');
+
+const { browserIssue } =
+  await import('../src/app/survey-form/browser-check.ts');
+const safari =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1';
+const storage = new Map();
+const getStore = () => ({
+  setItem: (k, v) => storage.set(k, v),
+  getItem: (k) => storage.get(k),
+  removeItem: (k) => storage.delete(k),
+});
+assert.equal(browserIssue(safari, getStore), '');
+assert.equal(storage.size, 0);
+assert.match(browserIssue('WhatsApp/2.0', getStore), /Safari/);
+assert.match(browserIssue('Android; wv)', getStore), /Chrome/);
+assert.match(
+  browserIssue(safari, () => {
+    throw Error();
+  }),
+  /storage/,
+);
+assert.match(
+  browserIssue(safari, () => ({ ...getStore(), getItem: () => null })),
+  /storage/,
+);
+console.log('Browser readiness checks passed');
