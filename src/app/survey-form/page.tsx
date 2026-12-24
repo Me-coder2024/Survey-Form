@@ -1,4 +1,5 @@
 'use client';
+import { signIn as startAdminSession } from './dashboard/session';
 import { login, signInError } from './login';
 import { useState } from 'react';
 import type { User } from 'firebase/auth';
@@ -51,7 +52,14 @@ export default function Survey() {
     wait(true);
     try {
       say('');
-      setUser(await login());
+      const account = await login();
+      const token = await account.getIdToken();
+      const owner = await startAdminSession(token, true);
+      if (owner) {
+        window.location.replace('/survey-form/dashboard');
+        return;
+      }
+      setUser(account);
       move(step < 0 ? 0 : step);
     } catch (error) {
       say(signInError(error));

@@ -18,8 +18,12 @@ async function allowed(token: string) {
 export async function authorized() {
   return allowed((await cookies()).get(key)?.value || '');
 }
-export async function signIn(token: string) {
-  if (!(await allowed(token))) return false;
+export async function signIn(token: string, ownerOnly = false) {
+  const actor = await allowed(token);
+  if (!actor || (ownerOnly && !actor.is_owner)) {
+    await signOut();
+    return false;
+  }
   (await cookies()).set(key, token, {
     httpOnly: true,
     sameSite: 'strict',
