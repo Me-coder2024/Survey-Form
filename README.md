@@ -6,7 +6,13 @@ Standalone Next.js form with Firebase Google sign-in and Supabase Postgres stora
 2. Register a web app in Firebase, enable Google under Authentication and authorize localhost and your deployment domain. Fill the NEXT_PUBLIC_FIREBASE_* fields from the web config. Use the same project's service account values for FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY. Quote the key with escaped newlines. Keep server credentials private.
 3. In the Supabase SQL editor, apply the SQL files in supabase/migrations in timestamp order once per new project. Set SUPABASE_URL and SUPABASE_SECRET_KEY with the project URL and server secret. Only trusted administrators should access the database.
 4. Run npm run dev and open http://localhost:3000. The root redirects to /survey-form. Any verified Google account can participate. Firebase manages account identity. Full name is required and stored separately from the answers. Survey rows store neither emails nor Firebase IDs. Repeat submissions are possible. WhatsApp numbers are retained only with consent.
-5. To enable /survey-form/dashboard, sign in once and copy your UID from Firebase Authentication → Users into SURVEY_ADMIN_UIDS. Separate multiple UIDs with commas. An empty list blocks everyone. Restart after changing environment variables and rebuild production when changing public Firebase values.
+5. Open /admin to sign in. For a new database, seed one owner privately in the Supabase SQL editor using the following statement with your verified Google email in lowercase. The existing project already has an owner.
+
+```sql
+insert into public.survey_admins(email,is_owner) values ('your-google-account@example.com',true);
+```
+
+Only the owner can grant or revoke access through Admins. Assigned Google accounts can view analytics, read private responses and export both. Removal blocks future server requests. It cannot recall existing downloads. Responses exports include all rows, even when the screen is filtered. Analytics exports contain summaries only. A respondent does not need admin access. Restart after changing environment variables and rebuild production when changing public Firebase values.
 
 ## Optional spreadsheet
 

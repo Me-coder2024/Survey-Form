@@ -1,0 +1,244 @@
+.gs .wrap:has(.portal) {
+  max-width: 1150px;
+}
+.portal header,
+.portal nav,
+.portal a,
+.portal .toolrow,
+.portal .downloads,
+.portal .assign,
+.portal .tools,
+.audience,
+.portal .metric div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.portal header,
+.toolrow,
+.portal nav,
+.portal .assign {
+  flex-wrap: wrap;
+}
+.portal header {
+  padding: 18px 24px;
+  background: #201c1e;
+  color: #fff;
+  border-radius: 22px;
+}
+.portal .account {
+  margin-left: auto;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.gs .portal form {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+.portal header button,
+.portal .downloads a {
+  color: #201c1e;
+  background: #ffa9f1;
+  border-radius: 40px;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 11px 16px;
+}
+.portal nav {
+  margin: 22px 0 34px;
+  gap: 6px;
+}
+.portal a {
+  text-decoration: none;
+  color: #201c1e;
+  font-weight: 600;
+}
+.portal nav a {
+  border-radius: 30px;
+  padding: 11px 16px;
+}
+.portal nav a[aria-current='true'],
+.portal a:hover {
+  background: #201c1e;
+  color: #fff;
+}
+.portal nav svg {
+  width: 18px;
+}
+.portal .toolrow,
+.portal .assign,
+.portal .metric div:first-child {
+  justify-content: space-between;
+}
+.portal h1 {
+  font-size: clamp(32px, 5vw, 54px);
+  margin: 0;
+  letter-spacing: -0.06em;
+}
+.portal h2 {
+  font-size: 23px;
+  margin: 0 0 18px;
+}
+.tiles,
+.panels {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 14px;
+}
+.tiles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.gs .portal article {
+  padding: clamp(18px, 2vw, 28px);
+  border-radius: 22px;
+  min-width: 0;
+}
+.gs .tiles article,
+.gs .panels article {
+  margin: 0;
+}
+.panels article {
+  max-height: 480px;
+  overflow: auto;
+}
+.tiles article:first-child {
+  background: #ffa9f1;
+}
+.tiles strong {
+  display: block;
+  font-size: 38px;
+  letter-spacing: -0.05em;
+}
+.audience {
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  line-height: 2;
+  min-height: 260px;
+}
+.ring {
+  width: 175px;
+  height: 175px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.ring b {
+  border-radius: 50%;
+  width: 74%;
+  height: 74%;
+  background: white;
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+}
+.portal .metric {
+  margin: 16px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.metric div:last-child,
+.metric i {
+  display: block;
+  background: #f0eeee;
+  height: 6px;
+  border-radius: 6px;
+  margin-top: 6px;
+}
+.metric i {
+  background: #ec69c9;
+}
+.portal details,
+.portal .assign {
+  border-top: 1px solid #eee;
+  padding: 16px 0 !important;
+  overflow-wrap: anywhere;
+}
+.portal .assign input {
+  flex: 1;
+  min-width: 180px;
+  margin: 0;
+}
+.portal .tools select {
+  max-width: 120px;
+}
+.portal summary {
+  cursor: pointer;
+}
+.portal summary small {
+  display: block;
+  margin: 6px 0 0 18px;
+}
+.portal dt {
+  font-size: 14px;
+  color: #665c63;
+}
+.portal dd {
+  margin: 4px 0 16px;
+  white-space: pre-wrap;
+  font-weight: 600;
+}
+.portal dl {
+  background: #faf7f9;
+  padding: 20px;
+  border-radius: 16px;
+}
+@media (max-width: 850px) {
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .panels {
+    grid-template-columns: 1fr;
+  }
+  .portal .account {
+    order: 3;
+    width: 100%;
+  }
+  .portal header {
+    justify-content: space-between;
+  }
+  .portal nav a {
+    font-size: 13px;
+    padding: 8px;
+    gap: 4px;
+  }
+  .portal nav {
+    gap: 0;
+  }
+  .portal header {
+    padding: 14px;
+  }
+  .portal .tools {
+    flex-wrap: wrap;
+  }
+}
+.gs .adminGate {
+  margin: 10vh auto 0;
+  max-width: 530px;
+  background: #201c1e;
+  color: white;
+  padding: clamp(24px, 5vw, 48px);
+}
+.adminGate .tag,
+.adminGate a {
+  color: #ffabef;
+}
+.adminGate h1 {
+  font-size: clamp(34px, 5vw, 46px);
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+  margin: 46px 0 12px;
+}
+.gs .adminGate p {
+  color: #ddd5da;
+}
+.gs .adminGate button {
+  background: #ffa9f1;
+  color: #201c1e;
+  width: 100%;
+  margin: 30px 0 22px;
+}
+.adminGate a {
+  font-size: 14px;
+}

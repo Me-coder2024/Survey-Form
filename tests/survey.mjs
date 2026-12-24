@@ -77,3 +77,45 @@ for (const role of ['anon', 'authenticated']) {
 }
 await db.close();
 console.log('Survey validation and database permissions passed');
+
+const access = new PGlite();
+await access.exec(
+  'create role anon; create role authenticated; create role service_role bypassrls;',
+);
+await access.exec(
+  await readFile(
+    'supabase/migrations/20261224061807_survey_admins.sql',
+    'utf8',
+  ),
+);
+await access.exec(
+  "insert into survey_admins(email,is_owner) values('owner@example.org',true)",
+);
+await assert.rejects(
+  access.exec(
+    "insert into survey_admins(email,is_owner) values('second@example.org',true)",
+  ),
+);
+await access.exec('set role service_role');
+await access.exec(
+  "insert into survey_admins(email) values('admin@example.org')",
+);
+await assert.rejects(access.exec('delete from survey_admins where is_owner'));
+await access.exec('delete from survey_admins where not is_owner');
+assert.equal(
+  (await access.query('select * from survey_admins')).rows.length,
+  1,
+);
+for (const role of ['anon', 'authenticated']) {
+  await access.exec('set role ' + role);
+  await assert.rejects(
+    access.query('select * from survey_admins'),
+    /permission denied/,
+  );
+  await assert.rejects(
+    access.exec("insert into survey_admins(email) values('bad@example.org')"),
+    /permission denied/,
+  );
+}
+await access.close();
+console.log('Admin isolation and owner protection passed');

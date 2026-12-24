@@ -1,24 +1,42 @@
 'use client';
 import { useState } from 'react';
+import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { login, signInError } from '../login';
 import { signIn } from './session';
 export default function Gate() {
-  const [message, set] = useState('');
+  const [message, set] = useState(''),
+    [busy, wait] = useState(false);
   async function enter() {
+    wait(true);
+    set('');
     try {
       const user = await login();
       if (!(await signIn(await user.getIdToken())))
-        set('This account does not have dashboard access.');
+        set(
+          'This Google account does not have admin access. Ask the owner to add your email.',
+        );
     } catch (error) {
       set(signInError(error));
+    } finally {
+      wait(false);
     }
   }
   return (
-    <article>
-      <div className="tag">RESEARCH ADMIN</div>
-      <h2>Survey dashboard</h2>
-      <button onClick={enter}>Sign in with Google</button>
+    <article className="adminGate">
+      <div className="tag">
+        <ShieldCheck /> SURVEY 2027 / ADMIN
+      </div>
+      <h1>Survey dashboard</h1>
+      <p>
+        Sign in with an authorized Google account to review gaming insights and
+        manage responses.
+      </p>
+      <button disabled={busy} onClick={enter}>
+        {busy ? 'Signing in…' : 'Sign in with Google'}{' '}
+        <ArrowUpRight size={19} />
+      </button>
       {message && <p role="alert">{message}</p>}
+      <a href="/survey-form">Return to survey</a>
     </article>
   );
 }

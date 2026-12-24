@@ -1,16 +1,19 @@
 'use server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
+import { db } from '@/lib/db';
 const key = 'survey-admin';
 async function allowed(token: string) {
-  if (!token) return false;
+  if (!token || typeof token !== 'string') return null;
   const identity = await verifyToken(token).catch(() => null);
-  return (
-    !!identity &&
-    !!process.env.SURVEY_ADMIN_UIDS?.split(',').some(
-      (uid) => uid.trim() === identity.uid,
-    )
-  );
+  if (!identity?.email) return null;
+  const { data, error } = await db()
+    .from('survey_admins')
+    .select('email,is_owner')
+    .eq('email', identity.email.toLowerCase())
+    .maybeSingle();
+  if (error) throw Error('Could not verify admin access');
+  return data as { email: string; is_owner: boolean } | null;
 }
 export async function authorized() {
   return allowed((await cookies()).get(key)?.value || '');
