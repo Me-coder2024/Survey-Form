@@ -1,19 +1,31 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import LoginHelp from '../login-help';
-import { login, signInError, openBrowser } from '../login';
+import { pendingLogin, login, signInError, openBrowser } from '../login';
 import { signIn } from './session';
 export default function Gate() {
   const [message, set] = useState(''),
     [busy, wait] = useState(false);
+  useEffect(() => {
+    const pending = pendingLogin();
+    if (pending) void finishLogin(pending);
+    const reset = (event: PageTransitionEvent) => {
+      if (event.persisted) wait(false);
+    };
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
   async function enter() {
     const hint = openBrowser(true);
     if (hint) return set(hint);
+    return finishLogin(login());
+  }
+  async function finishLogin(result: ReturnType<typeof login>) {
     wait(true);
     set('');
     try {
-      const user = await login();
+      const user = await result;
       if (!(await signIn(await user.getIdToken())))
         set(
           'This Google account does not have admin access. Ask the owner to add your email.',

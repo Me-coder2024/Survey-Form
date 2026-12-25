@@ -6,6 +6,8 @@ import {
   browserPopupRedirectResolver,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
 } from 'firebase/auth';
 // Run synchronously in the tap handler so the browser sees a user gesture.
 export function openBrowser(admin = false) {
@@ -20,15 +22,14 @@ export function openBrowser(admin = false) {
   return 'If the browser didn’t open, tap ⋯ at the top and choose Open in external browser. Then tap Continue with Google.';
 }
 
-export async function login() {
-  if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) throw Error();
-  const issue = browserIssue(() => window.sessionStorage);
-  if (issue) throw new BrowserError(issue);
-  const safariHost = safariAuthDomain(
+function safariDomain() {
+  return safariAuthDomain(
     navigator.userAgent,
     location.origin,
     process.env.NEXT_PUBLIC_SAFARI_AUTH_HOST,
   );
+}
+function authClient(safariHost?: string) {
   const app =
     getApps().find((a) => a.name === 'survey') ||
     initializeApp(
@@ -40,10 +41,44 @@ export async function login() {
       },
       'survey',
     );
-  const auth = initializeAuth(app, {
+  return initializeAuth(app, {
     persistence: inMemoryPersistence,
     popupRedirectResolver: browserPopupRedirectResolver,
   });
+}
+const pendingKey = 'survey-safari-return';
+export function pendingLogin() {
+  const host = safariDomain();
+  if (
+    !host ||
+    browserIssue(() => sessionStorage) ||
+    sessionStorage.getItem(pendingKey) !== location.pathname
+  )
+    return;
+  sessionStorage.removeItem(pendingKey);
+  return getRedirectResult(authClient(host)).then((result) => {
+    if (!result)
+      throw new BrowserError(
+        'Sign-in did not finish. Tap the Google button to try again.',
+      );
+    return result.user;
+  });
+}
+export async function login(allowRedirect = true) {
+  if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) throw Error();
+  const issue = browserIssue(() => window.sessionStorage);
+  if (issue) throw new BrowserError(issue);
+  const host = safariDomain();
+  const auth = authClient(host);
+  if (host && allowRedirect) {
+    sessionStorage.setItem(pendingKey, location.pathname);
+    try {
+      return await signInWithRedirect(auth, new GoogleAuthProvider());
+    } catch (error) {
+      sessionStorage.removeItem(pendingKey);
+      throw error;
+    }
+  }
   const { user } = await signInWithPopup(auth, new GoogleAuthProvider());
   return user;
 }

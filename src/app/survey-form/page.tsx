@@ -1,8 +1,8 @@
 'use client';
 import { signIn as startAdminSession } from './dashboard/session';
 import LoginHelp from './login-help';
-import { login, signInError, openBrowser } from './login';
-import { useState } from 'react';
+import { pendingLogin, login, signInError, openBrowser } from './login';
+import { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   ArrowRight,
@@ -48,6 +48,15 @@ export default function Survey() {
     set({ ...a, [k]: v });
     report({ ...errors, [k.replace(/Other$/, '')]: '' });
   }
+  useEffect(() => {
+    const pending = pendingLogin();
+    if (pending) void finishLogin(pending);
+    const reset = (event: PageTransitionEvent) => {
+      if (event.persisted) wait(false);
+    };
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
   async function start() {
     const hint = openBrowser();
     if (hint) {
@@ -55,10 +64,13 @@ export default function Survey() {
       document.querySelector('.intro')?.scrollIntoView({ block: 'center' });
       return;
     }
+    return finishLogin(login(step < 0));
+  }
+  async function finishLogin(result: ReturnType<typeof login>) {
     wait(true);
     try {
       say('');
-      const account = await login();
+      const account = await result;
       const token = await account.getIdToken();
       const owner = await startAdminSession(token, true);
       if (owner) {
