@@ -1,4 +1,4 @@
-import { browserIssue, handoff } from './browser-check';
+import { browserIssue, handoff, safariAuthDomain } from './browser-check';
 import { initializeApp, getApps } from 'firebase/app';
 import {
   initializeAuth,
@@ -24,12 +24,17 @@ export async function login() {
   if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) throw Error();
   const issue = browserIssue(() => window.sessionStorage);
   if (issue) throw new BrowserError(issue);
+  const safariHost = safariAuthDomain(
+    navigator.userAgent,
+    location.origin,
+    process.env.NEXT_PUBLIC_SAFARI_AUTH_HOST,
+  );
   const app =
     getApps().find((a) => a.name === 'survey') ||
     initializeApp(
       {
         apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-        authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+        authDomain: safariHost || process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
         projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
         appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
       },

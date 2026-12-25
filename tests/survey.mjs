@@ -195,3 +195,20 @@ assert.match(
   /storage/,
 );
 console.log('Browser readiness checks passed');
+const { safariAuthDomain } =
+  await import('../src/app/survey-form/browser-check.ts');
+assert.equal(safariAuthDomain(safari, origin, 'example.org'), 'example.org');
+assert.equal(safariAuthDomain(safari, origin), undefined);
+assert.equal(
+  safariAuthDomain(safari, origin, 'preview.example.org'),
+  undefined,
+);
+for (const agent of [
+  safari + ' Instagram',
+  safari + ' CriOS/129',
+  'Android Chrome/130 Safari/537',
+  'Android; wv) Instagram',
+  'Macintosh Version/18 Safari/604',
+]) {
+  assert.equal(safariAuthDomain(agent, origin, 'example.org'), undefined);
+}

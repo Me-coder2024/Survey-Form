@@ -33,3 +33,27 @@ export function browserIssue(getStorage: () => Storage) {
   } catch {}
   return 'This browser cannot save the sign-in session. Open this link in a regular Safari or Chrome tab with site storage enabled.';
 }
+
+// Keep Chrome (including iOS Chrome), Android and embedded browsers on their existing paths.
+export function safariAuthDomain(
+  agent: string,
+  origin: string,
+  configuredHost?: string,
+) {
+  const url = new URL(origin);
+  if (
+    !configuredHost ||
+    url.protocol !== 'https:' ||
+    url.host !== configuredHost
+  )
+    return undefined;
+  if (
+    !/iPhone|iPad|iPod/i.test(agent) ||
+    !/Version\/.*Safari\//i.test(agent) ||
+    /Android|CriOS|FxiOS|EdgiOS|OPiOS|Chrome|Instagram|FBAN|FBAV|WhatsApp/i.test(
+      agent,
+    )
+  )
+    return undefined;
+  return url.host;
+}

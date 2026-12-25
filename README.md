@@ -24,3 +24,7 @@ Counts are responses, not unique accounts. Every non-PU response counts as exter
 
 Run node --experimental-strip-types tests/survey.mjs on recent Node 22 for validation and local database permission checks.
 Hero photograph from [Unsplash](https://images.unsplash.com/photo-1542751371-adc38448a05e).
+
+## iPhone Safari sign-in
+
+Keep the existing Firebase auth domain and every existing Google callback. In Google Cloud, add the exact production URL ending in /__/auth/handler to the Firebase web OAuth client's authorized redirect URIs. Confirm the production host is authorized in Firebase Authentication. Only then set NEXT_PUBLIC_SAFARI_AUTH_HOST to the production hostname without protocol or path and rebuild. The Firebase helper paths are proxied on the survey origin. Test on an iPhone from Instagram through the Google account selection and back to the survey. Remove the optional variable and redeploy to revert.
