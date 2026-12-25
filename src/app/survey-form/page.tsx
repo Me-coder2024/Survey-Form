@@ -1,7 +1,7 @@
 'use client';
 import { signIn as startAdminSession } from './dashboard/session';
 import LoginHelp from './login-help';
-import { login, signInError } from './login';
+import { login, signInError, openBrowser } from './login';
 import { useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
@@ -49,6 +49,12 @@ export default function Survey() {
     report({ ...errors, [k.replace(/Other$/, '')]: '' });
   }
   async function start() {
+    const hint = openBrowser();
+    if (hint) {
+      say(hint);
+      document.querySelector('.intro')?.scrollIntoView({ block: 'center' });
+      return;
+    }
     wait(true);
     try {
       say('');

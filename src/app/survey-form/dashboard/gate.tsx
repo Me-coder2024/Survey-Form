@@ -2,12 +2,14 @@
 import { useState } from 'react';
 import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import LoginHelp from '../login-help';
-import { login, signInError } from '../login';
+import { login, signInError, openBrowser } from '../login';
 import { signIn } from './session';
 export default function Gate() {
   const [message, set] = useState(''),
     [busy, wait] = useState(false);
   async function enter() {
+    const hint = openBrowser(true);
+    if (hint) return set(hint);
     wait(true);
     set('');
     try {

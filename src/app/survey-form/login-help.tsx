@@ -19,7 +19,7 @@ export default function LoginHelp({
       window.location.origin +
         (admin ? '/survey-form/dashboard' : '/survey-form'),
     );
-    setWarning(browserIssue(navigator.userAgent, () => window.sessionStorage));
+    setWarning(browserIssue(() => window.sessionStorage));
   }, [admin]);
   useEffect(() => {
     setSlow(false);
@@ -34,7 +34,7 @@ export default function LoginHelp({
         {message || warning || 'Still waiting for Google sign-in.'}
       </div>
       <details open={!!warning || slow}>
-        <summary>Stuck on “missing initial state”?</summary>
+        <summary>Open the link manually</summary>
         <p>
           Close the error tab. Copy the link below and paste it into Safari or
           Chrome. Start sign-in again there and stay in that browser until it

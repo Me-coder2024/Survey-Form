@@ -1,4 +1,4 @@
-import { browserIssue } from './browser-check';
+import { browserIssue, handoff } from './browser-check';
 import { initializeApp, getApps } from 'firebase/app';
 import {
   initializeAuth,
@@ -7,9 +7,22 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
 } from 'firebase/auth';
+// Run synchronously in the tap handler so the browser sees a user gesture.
+export function openBrowser(admin = false) {
+  const target = handoff(navigator.userAgent, location.origin, admin);
+  if (!target) return '';
+  try {
+    if (target.startsWith('intent:')) window.location.assign(target);
+    else window.open(target, '_blank', 'noopener,noreferrer');
+  } catch {
+    /* The host may reject external navigation. */
+  }
+  return 'If the browser didn’t open, tap ⋯ at the top and choose Open in external browser. Then tap Continue with Google.';
+}
+
 export async function login() {
   if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) throw Error();
-  const issue = browserIssue(navigator.userAgent, () => window.sessionStorage);
+  const issue = browserIssue(() => window.sessionStorage);
   if (issue) throw new BrowserError(issue);
   const app =
     getApps().find((a) => a.name === 'survey') ||

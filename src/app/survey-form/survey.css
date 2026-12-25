@@ -557,3 +557,8 @@
   font-size: 15px;
   color: #201c1e;
 }
+.gs .loginHelp input[readonly] {
+  color: #201c1e;
+  background: white;
+  -webkit-text-fill-color: #201c1e;
+}
