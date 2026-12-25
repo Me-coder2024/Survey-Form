@@ -157,11 +157,21 @@ for (const role of ["anon", "authenticated"]) {
 await access.close();
 console.log("Admin isolation and owner protection passed");
 
-const { browserIssue, handoff, instagramIOS } = await import(
+const { browserIssue, handoff, instagramIPhone, instagramIOS } = await import(
   "../src/app/survey-form/browser-check.ts"
 );
 const safari =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
+assert.equal(instagramIPhone(safari + " Instagram 410.1"), true);
+for (const agent of [
+  safari,
+  "Android Instagram",
+  "iPad Instagram",
+  "iPhone CriOS/129",
+  "iPhone WhatsApp",
+]) {
+  assert.equal(instagramIPhone(agent), false);
+}
 assert.equal(instagramIOS(safari + " Instagram 410.1"), true);
 assert.equal(instagramIOS("iPhone AppleWebKit Instagram"), true);
 for (const agent of [

@@ -1,3 +1,7 @@
+export function instagramIPhone(agent: string) {
+  return /iPhone/i.test(agent) && instagramIOS(agent);
+}
+
 export function instagramIOS(agent: string) {
   return (
     /Instagram/i.test(agent) &&

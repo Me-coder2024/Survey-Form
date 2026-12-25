@@ -2,6 +2,7 @@ import {
   browserIssue,
   handoff,
   instagramIOS,
+  instagramIPhone,
   safariAuthDomain,
 } from "./browser-check";
 import { initializeApp, getApps } from "firebase/app";
@@ -16,6 +17,10 @@ import {
 } from "firebase/auth";
 // Run synchronously in the tap handler so the browser sees a user gesture.
 export function openBrowser(admin = false) {
+  if (instagramIPhone(navigator.userAgent)) {
+    document.querySelector<HTMLDialogElement>("#browser-picker")?.showModal();
+    return "Choose a browser to continue.";
+  }
   const target = handoff(navigator.userAgent, location.origin, admin);
   if (!target) return "";
   try {

@@ -1,0 +1,62 @@
+#browser-picker {
+  margin: auto;
+  width: min(380px, 91vw);
+  max-height: 90svh;
+  padding: 28px 22px 16px;
+  border: 1px solid #ffffff29;
+  border-radius: 26px;
+  background: #201c1e;
+  color: white;
+}
+#browser-picker::backdrop {
+  background: #100a10ad;
+}
+#browser-picker h2 {
+  font-size: 30px;
+  letter-spacing: -1px;
+  line-height: 1.06;
+  margin: 0 40px 12px 0;
+}
+#browser-picker p {
+  font-size: 16px;
+  line-height: 1.45;
+  margin: 12px 0 20px;
+  color: #e4dce1;
+}
+#browser-picker a,
+#browser-picker button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  width: 100%;
+  background: transparent;
+  color: white;
+  border: none;
+  border-radius: 32px;
+  font: inherit;
+  cursor: pointer;
+}
+#browser-picker .picker-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 46px;
+}
+#browser-picker a {
+  background: #ffacf2;
+  color: #201c1e;
+  text-decoration: none;
+  justify-content: space-between;
+  padding: 15px 20px;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+#browser-picker a + a {
+  background: white;
+}
+#browser-picker input {
+  width: 100%;
+  font-size: 16px;
+  padding: 10px;
+}
